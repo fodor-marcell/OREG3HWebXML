@@ -1,0 +1,273 @@
+================================================================
+2.1. ADATOLVASÁS – ÁLLATKERTI NYILVÁNTARTÁS
+================================================================
+Gyökérelem: allatkert
+
+----------------------------------------------------------------
+1. Karámok (3 rekord)
+----------------------------------------------------------------
+
+[ Nagymacska-karám ]
+  Karám azonosító          : 1
+  Név                      : Nagymacska-karám
+  Méret                    : 420 m²
+  Férőhely                 : 12 db
+  Elhelyezkedés            : Nyugati rész
+
+[ Növényevő karám ]
+  Karám azonosító          : 2
+  Név                      : Növényevő karám
+  Méret                    : 250 m²
+  Férőhely                 : 16 db
+  Elhelyezkedés            : Keleti rész
+
+[ Madárház ]
+  Karám azonosító          : 3
+  Név                      : Madárház
+  Méret                    : 180 m²
+  Férőhely                 : 20 db
+  Elhelyezkedés            : Északi rész
+
+----------------------------------------------------------------
+2. Van benne kapcsolatok (4 rekord)
+----------------------------------------------------------------
+
+[ Nagymacska-karám – Oroszlán ]
+  Karám azonosító          : 1
+  Állat azonosító          : 1
+  Darabszám                : 3 db
+
+[ Növényevő karám – Zebra ]
+  Karám azonosító          : 2
+  Állat azonosító          : 2
+  Darabszám                : 5 db
+
+[ Madárház – Flamingó ]
+  Karám azonosító          : 3
+  Állat azonosító          : 3
+  Darabszám                : 4 db
+
+[ Madárház – Páva ]
+  Karám azonosító          : 3
+  Állat azonosító          : 4
+  Darabszám                : 6 db
+
+----------------------------------------------------------------
+3. Állatok (4 rekord)
+----------------------------------------------------------------
+
+[ Oroszlán ]
+  Állat azonosító          : 1
+  Név                      : Oroszlán
+  Osztály azonosító        : 1
+  Osztály                  : Emlősök
+  Darabszám                : 3 db
+  Napi ételmennyiség       : 18.0 kg
+  Jellemző 1: Ragadozó
+  Jellemző 2: Falkában él
+
+[ Zebra ]
+  Állat azonosító          : 2
+  Név                      : Zebra
+  Osztály azonosító        : 1
+  Osztály                  : Emlősök
+  Darabszám                : 5 db
+  Napi ételmennyiség       : 25.0 kg
+  Jellemző 1: Növényevő
+  Jellemző 2: Csíkos szőrzet
+
+[ Flamingó ]
+  Állat azonosító          : 3
+  Név                      : Flamingó
+  Osztály azonosító        : 2
+  Osztály                  : Madarak
+  Darabszám                : 4 db
+  Napi ételmennyiség       : 2.0 kg
+  Jellemző 1: Gázlómadár
+  Jellemző 2: Rózsaszín tollazat
+
+[ Páva ]
+  Állat azonosító          : 4
+  Név                      : Páva
+  Osztály azonosító        : 2
+  Osztály                  : Madarak
+  Darabszám                : 6 db
+  Napi ételmennyiség       : 3.0 kg
+  Jellemző 1: Talajon táplálkozik
+  Jellemző 2: Díszes tollazat
+
+----------------------------------------------------------------
+4. Állatosztályok (2 rekord)
+----------------------------------------------------------------
+
+[ Emlősök ]
+  Osztály azonosító        : 1
+  Megnevezés               : Emlősök
+  Darabszám                : 8 db
+  Leírás                   : Melegvérű, utódait tejjel tápláló állatok.
+
+[ Madarak ]
+  Osztály azonosító        : 2
+  Megnevezés               : Madarak
+  Darabszám                : 10 db
+  Leírás                   : Tollazattal rendelkező gerinces állatok.
+
+----------------------------------------------------------------
+5. Gondozási tervek (4 rekord)
+----------------------------------------------------------------
+
+[ Oroszlán ]
+  Terv azonosító           : 1
+  Állat azonosító          : 1
+  Felelős                  : Kovács Anna
+  Ellenőrzés dátuma        : 2026-11-20
+  Gyakoriság               : Naponta
+  Megjegyzés               : A karám és a vízellátás ellenőrzése.
+
+[ Zebra ]
+  Terv azonosító           : 2
+  Állat azonosító          : 2
+  Felelős                  : Nagy Péter
+  Ellenőrzés dátuma        : 2026-11-21
+  Gyakoriság               : Naponta
+  Megjegyzés               : A takarmány ellenőrzése.
+
+[ Flamingó ]
+  Terv azonosító           : 3
+  Állat azonosító          : 3
+  Felelős                  : Tóth Eszter
+  Ellenőrzés dátuma        : 2026-11-22
+  Gyakoriság               : Naponta
+  Megjegyzés               : A medence állapotának ellenőrzése.
+
+[ Páva ]
+  Terv azonosító           : 4
+  Állat azonosító          : 4
+  Felelős                  : Kiss Ádám
+  Ellenőrzés dátuma        : 2026-11-23
+  Gyakoriság               : Naponta
+  Megjegyzés               : A madárház tisztaságának ellenőrzése.
+
+----------------------------------------------------------------
+6. Eszik kapcsolatok (5 rekord)
+----------------------------------------------------------------
+
+[ Oroszlán – Marhahús ]
+  Állat azonosító          : 1
+  Eledel típusa            : Marhahús
+  Napi mennyiség           : 18.0 kg
+
+[ Zebra – Széna ]
+  Állat azonosító          : 2
+  Eledel típusa            : Széna
+  Napi mennyiség           : 25.0 kg
+
+[ Flamingó – Madártáp ]
+  Állat azonosító          : 3
+  Eledel típusa            : Madártáp
+  Napi mennyiség           : 2.0 kg
+
+[ Páva – Madártáp ]
+  Állat azonosító          : 4
+  Eledel típusa            : Madártáp
+  Napi mennyiség           : 2.0 kg
+
+[ Páva – Magkeverék ]
+  Állat azonosító          : 4
+  Eledel típusa            : Magkeverék
+  Napi mennyiség           : 1.0 kg
+
+----------------------------------------------------------------
+7. Állateledelek (4 rekord)
+----------------------------------------------------------------
+
+[ Marhahús ]
+  Típus                    : Marhahús
+  Raktárkészlet            : 150 kg
+  Energiatartalom          : 2500 kcal/kg
+  Tárolási hely            : Hűtőkamra
+
+[ Széna ]
+  Típus                    : Széna
+  Raktárkészlet            : 480 kg
+  Energiatartalom          : 1800 kcal/kg
+  Tárolási hely            : Szárazraktár
+
+[ Madártáp ]
+  Típus                    : Madártáp
+  Raktárkészlet            : 90 kg
+  Energiatartalom          : 3200 kcal/kg
+  Tárolási hely            : Takarmányraktár
+
+[ Magkeverék ]
+  Típus                    : Magkeverék
+  Raktárkészlet            : 70 kg
+  Energiatartalom          : 3600 kcal/kg
+  Tárolási hely            : Takarmányraktár
+
+----------------------------------------------------------------
+8. Hoz kapcsolatok (5 rekord)
+----------------------------------------------------------------
+
+[ Minta Takarmány Kft. – Marhahús ]
+  Beszállító azonosító     : 1
+  Eledel típusa            : Marhahús
+  Szállítás időpontja      : 2026-11-20
+  Mennyiség                : 100 kg
+
+[ Minta Takarmány Kft. – Madártáp ]
+  Beszállító azonosító     : 1
+  Eledel típusa            : Madártáp
+  Szállítás időpontja      : 2026-11-21
+  Mennyiség                : 60 kg
+
+[ Példa Eledel Kft. – Széna ]
+  Beszállító azonosító     : 2
+  Eledel típusa            : Széna
+  Szállítás időpontja      : 2026-11-22
+  Mennyiség                : 300 kg
+
+[ Példa Eledel Kft. – Magkeverék ]
+  Beszállító azonosító     : 2
+  Eledel típusa            : Magkeverék
+  Szállítás időpontja      : 2026-11-23
+  Mennyiség                : 40 kg
+
+[ Példa Eledel Kft. – Madártáp ]
+  Beszállító azonosító     : 2
+  Eledel típusa            : Madártáp
+  Szállítás időpontja      : 2026-11-24
+  Mennyiség                : 30 kg
+
+----------------------------------------------------------------
+9. Beszállítók (2 rekord)
+----------------------------------------------------------------
+
+[ Minta Takarmány Kft. ]
+  Beszállító azonosító     : 1
+  Név                      : Minta Takarmány Kft.
+  E-mail                   : takarmany@example.com
+  Telefon 1: +36 00 000 0001
+  Telefon 2: +36 00 000 0002
+  Cím:
+    Irányítószám: 3525
+    Város: Miskolc
+    Utca, házszám: Minta utca 1.
+
+[ Példa Eledel Kft. ]
+  Beszállító azonosító     : 2
+  Név                      : Példa Eledel Kft.
+  E-mail                   : eledel@example.com
+  Telefon 1: +36 00 000 0003
+  Telefon 2: +36 00 000 0004
+  Cím:
+    Irányítószám: 9021
+    Város: Győr
+    Utca, házszám: Példa utca 2.
+
+----------------------------------------------------------------
+ÖSSZESÍTÉS
+----------------------------------------------------------------
+Egyedrekordok: 19
+Kapcsolórekordok: 14
+Összes állat: 18 db
