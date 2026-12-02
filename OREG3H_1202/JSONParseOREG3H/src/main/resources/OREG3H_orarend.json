@@ -1,0 +1,149 @@
+{
+  "OREG3H_orarend": {
+    "ora": [
+      {
+        "targy": "Web technológiák 1.",
+        "idopont": {
+          "nap": "Hétfő",
+          "tol": "10:00",
+          "ig": "12:00"
+        },
+        "helyszin": "V. Előadó",
+        "oktato": "Dr. Agárdi Anita",
+        "szak": "Programtervező Informatikus (Bsc)",
+        "_id": "123",
+        "_tipus": "Elmélet"
+      },
+      {
+        "targy": "Web technológiák 1.",
+        "idopont": {
+          "nap": "Hétfő",
+          "tol": "14:00",
+          "ig": "16:00"
+        },
+        "helyszin": "In/101",
+        "oktato": "Dr. Agárdi Anita",
+        "szak": "Programtervező Informatikus (Bsc)",
+        "_id": "124",
+        "_tipus": "Gyakorlat"
+      },
+      {
+        "targy": "Egészséges gyermek gondozása",
+        "idopont": {
+          "nap": "Hétfő",
+          "tol": "16:00",
+          "ig": "18:00"
+        },
+        "helyszin": "Stefánia 101",
+        "oktato": "Perge Anna",
+        "szak": "Programtervező Informatikus (Bsc)",
+        "_id": "125",
+        "_tipus": "Elmélet"
+      },
+      {
+        "targy": "Mesterséges Intelligencia alapok",
+        "idopont": {
+          "nap": "Kedd",
+          "tol": "8:00",
+          "ig": "10:00"
+        },
+        "helyszin": "XXXIII. Előadó",
+        "oktato": "Kunné Dr. Tamás Judit",
+        "szak": "Programtervező Informatikus (Bsc)",
+        "_id": "126",
+        "_tipus": "Elmélet"
+      },
+      {
+        "targy": "Mesterséges Intelligencia alapok",
+        "idopont": {
+          "nap": "Kedd",
+          "tol": "10:00",
+          "ig": "12:00"
+        },
+        "helyszin": "XXXII. Előadó",
+        "oktato": "Kunné Dr. Tamás Judit",
+        "szak": "Programtervező Informatikus (Bsc)",
+        "_id": "127",
+        "_tipus": "Gyakorlat"
+      },
+      {
+        "targy": "Algoritmusok és vizsgálatuk",
+        "idopont": {
+          "nap": "Kedd",
+          "tol": "14:00",
+          "ig": "16:00"
+        },
+        "helyszin": "XXX. Előadó",
+        "oktato": "Dr. Házy Attila",
+        "szak": "Programtervező Informatikus (Bsc)",
+        "_id": "128",
+        "_tipus": "Elmélet"
+      },
+      {
+        "targy": "Algoritmusok és vizsgálatuk",
+        "idopont": {
+          "nap": "Kedd",
+          "tol": "16:00",
+          "ig": "18:00"
+        },
+        "helyszin": "XXX. Előadó",
+        "oktato": "Dr. Házy Attila",
+        "szak": "Programtervező Informatikus (Bsc)",
+        "_id": "129",
+        "_tipus": "Elmélet"
+      },
+      {
+        "targy": "Webes adatkezelő környezetek",
+        "idopont": {
+          "nap": "Szerda",
+          "tol": "8:00",
+          "ig": "10:00"
+        },
+        "helyszin": "In/202",
+        "oktato": "Prof. Dr. Kovács László",
+        "szak": "Programtervező Informatikus (Bsc)",
+        "_id": "130",
+        "_tipus": "Elmélet"
+      },
+      {
+        "targy": "Webes adatkezelő környezetek",
+        "idopont": {
+          "nap": "Szerda",
+          "tol": "12:00",
+          "ig": "14:00"
+        },
+        "helyszin": "In/101",
+        "oktato": "Dr. Bednarik László",
+        "szak": "Programtervező Informatikus (Bsc)",
+        "_id": "131",
+        "_tipus": "Gyakorlat"
+      },
+      {
+        "targy": "Vállalati információs rendszerek",
+        "idopont": {
+          "nap": "Szerda",
+          "tol": "14:00",
+          "ig": "16:00"
+        },
+        "helyszin": "In/103",
+        "oktato": "Dr. Sasvári Péter László",
+        "szak": "Programtervező Informatikus (Bsc)",
+        "_id": "132",
+        "_tipus": "Elmélet"
+      },
+      {
+        "targy": "Vállalati információs rendszerek",
+        "idopont": {
+          "nap": "Szerda",
+          "tol": "18:00",
+          "ig": "20:00"
+        },
+        "helyszin": "In/103",
+        "oktato": "Dr. Sasvári Péter László",
+        "szak": "Programtervező Informatikus (Bsc)",
+        "_id": "133",
+        "_tipus": "Gyakorlat"
+      }
+    ]
+  }
+}

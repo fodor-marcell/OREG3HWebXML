@@ -193,8 +193,7 @@ public class OREG3HDOMQuery {
     }
 
     // Hivatkozott rekord megkeresése az azonosítója alapján, XPath nélkül.
-    private static String getNameById(Document document, String tagName,
-                                      String idAttribute, String id, String nameTag) {
+    private static String getNameById(Document document, String tagName, String idAttribute, String id, String nameTag) {
         NodeList list = document.getElementsByTagName(tagName);
         for (int i = 0; i < list.getLength(); i++) {
             Element element = (Element) list.item(i);

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>OREG3H Órarend</title>
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            font-size: 18px;
+            margin: 30px;
+        }
+        button {
+            font-size: 16px;
+            padding: 6px 14px;
+            cursor: pointer;
+        }
+        h1 {
+            font-size: 22px;
+        }
+        .ora {
+            margin-bottom: 20px;
+        }
+        .ora p {
+            margin: 4px 0;
+        }
+        .mezo {
+            color: darkblue;
+        }
+        .hiba {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="betoltGomb">JSON fájl beolvasása</button>
+    <!-- Tartalék: ha a böngésző nem engedi közvetlenül olvasni a fájlt (file:// megnyitásnál), ezzel lehet kiválasztani -->
+    <input type="file" id="fajlValaszto" accept=".json" style="display:none">
+
+    <div id="kimenet"></div>
+
+    <script>
+        const JSON_FAJL = "OREG3H_orarend.json";
+
+        // Egy óra (objektum) megjelenítése mező: érték formában
+        function oraMegjelenites(ora) {
+            const sorok = [
+                ["Tárgy", ora.targy],
+                ["Időpont", ora.idopont.nap + " " + ora.idopont.tol + "-" + ora.idopont.ig],
+                ["Helyszín", ora.helyszin],
+                ["Oktató", ora.oktato],
+                ["Szak", ora.szak],
+                ["Típus", ora._tipus],
+                ["Azonosító", ora._id]
+            ];
+
+            let html = '<div class="ora">';
+            for (const [mezo, ertek] of sorok) {
+                html += '<p><span class="mezo">' + mezo + ':</span> ' + ertek + '</p>';
+            }
+            html += '</div>';
+            return html;
+        }
+
+        // A teljes JSON dokumentum feldolgozása és kiírása
+        function feldolgoz(adat) {
+            const orak = adat.OREG3H_orarend.ora;
+
+            let html = "<h1>OREG3H Órarend 2025</h1>";
+            for (const ora of orak) {
+                html += oraMegjelenites(ora);
+            }
+            document.getElementById("kimenet").innerHTML = html;
+        }
+
+        function hiba(uzenet) {
+            document.getElementById("kimenet").innerHTML =
+                '<p class="hiba">Hiba: ' + uzenet + '</p>';
+        }
+
+        // Gomb: a JSON fájl beolvasása
+        document.getElementById("betoltGomb").addEventListener("click", function () {
+            fetch(JSON_FAJL)
+                .then(function (valasz) {
+                    if (!valasz.ok) throw new Error("A fájl nem érhető el");
+                    return valasz.json();
+                })
+                .then(feldolgoz)
+                .catch(function () {
+                    // file:// esetén a böngésző tiltja a fetch-et, ekkor fájlválasztó nyílik
+                    document.getElementById("fajlValaszto").click();
+                });
+        });
+
+        // Fájlválasztóból beolvasás
+        document.getElementById("fajlValaszto").addEventListener("change", function (e) {
+            const fajl = e.target.files[0];
+            if (!fajl) return;
+
+            const olvaso = new FileReader();
+            olvaso.onload = function () {
+                try {
+                    feldolgoz(JSON.parse(olvaso.result));
+                } catch (err) {
+                    hiba("a fájl nem érvényes JSON vagy nem órarend: " + err.message);
+                }
+            };
+            olvaso.readAsText(fajl, "UTF-8");
+            e.target.value = "";
+        });
+    </script>
+
+</body>
+</html>
