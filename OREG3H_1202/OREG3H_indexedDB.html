@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>OREG3H IndexedDB - Tulajdonos & Autó</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            color: #000;
+        }
+        .oldal {
+            width: 892px;
+            margin: 0 auto 30px auto;
+        }
+        h1 {
+            font-size: 26px;
+            margin: 8px 0 16px 0;
+        }
+        .ket-oszlop {
+            display: flex;
+            gap: 16px;
+            align-items: stretch;
+        }
+        .kartya {
+            flex: 1;
+            border: 1px solid #bbb;
+            border-radius: 6px;
+            padding: 14px 13px 12px 13px;
+        }
+        .kartya h2 {
+            font-size: 20px;
+            margin: 20px 0 20px 0;
+        }
+        .kartya h3 {
+            font-size: 16px;
+            margin: 20px 0 14px 0;
+        }
+        .sor {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .sor label {
+            width: 68px;
+        }
+        input, select {
+            font-size: 12px;
+        }
+        input[type=text], input[type=number] {
+            width: 140px;
+            padding: 5px 7px;
+            border: 1px solid #888;
+            border-radius: 2px;
+        }
+        .kereso {
+            width: 140px !important;
+        }
+        select {
+            padding: 3px;
+        }
+        button {
+            font-size: 12px;
+            padding: 4px 7px;
+            cursor: pointer;
+        }
+        .lista {
+            font-size: 14px;
+        }
+        .elem {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e3e3e3;
+            padding: 5px 0;
+        }
+        .elem small {
+            color: #555;
+        }
+        .elem button {
+            margin-left: 4px;
+            font-size: 11px;
+            padding: 2px 6px;
+        }
+        .mentes {
+            border: 1px solid #bbb;
+            border-radius: 6px;
+            padding: 14px 13px 20px 13px;
+            margin-top: 120px;
+            width: 865px;
+        }
+        .mentes h2 {
+            font-size: 22px;
+            margin: 26px 0 18px 0;
+        }
+        .mentes p {
+            font-size: 15px;
+        }
+        .mentes button {
+            font-size: 13px;
+            padding: 5px 8px;
+        }
+        .import {
+            margin-top: 16px;
+            margin-left: 6px;
+        }
+        .import button {
+            margin-left: 18px;
+        }
+        #uzenet {
+            min-height: 18px;
+            font-size: 13px;
+            color: #2e7d32;
+        }
+        #uzenet.hiba {
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+<div class="oldal">
+
+    <h1>OREG3H IndexedDB - Tulajdonos &amp; Autó</h1>
+    <div id="uzenet"></div>
+
+    <div class="ket-oszlop">
+
+        <div class="kartya">
+            <h2>Tulajdonos</h2>
+            <div class="sor"><label for="tNev">Név:</label><input type="text" id="tNev" placeholder="Név"></div>
+            <div class="sor"><label for="tCim">Cím:</label><input type="text" id="tCim" placeholder="Cím"></div>
+            <div class="sor"><label for="tTel">Telefon:</label><input type="text" id="tTel" placeholder="Telefon"></div>
+            <button id="tulajGomb">Tulajdonos hozzáadása</button>
+            <button id="tulajMegse" style="display:none">Mégse</button>
+
+            <h3>Keresés</h3>
+            <input type="text" id="tulajKereses" class="kereso" placeholder="Név">
+
+            <h3>Összes tulajdonos</h3>
+            <div id="tulajLista" class="lista"></div>
+        </div>
+
+        <div class="kartya">
+            <h2>Autó</h2>
+            <div class="sor"><label for="aRendszam">Rendszám:</label><input type="text" id="aRendszam" placeholder="ABC-123"></div>
+            <div class="sor"><label for="aTipus">Típus:</label><input type="text" id="aTipus" placeholder="Toyota"></div>
+            <div class="sor"><label for="aSzin">Szín:</label><input type="text" id="aSzin" placeholder="kék"></div>
+            <div class="sor"><label for="aKor">Kor:</label><input type="number" id="aKor" placeholder="Év" min="0"></div>
+            <div class="sor"><label for="aAr">Ár:</label><input type="number" id="aAr" placeholder="Ft" min="0"></div>
+            <div class="sor">
+                <label for="aTulaj">Tulaj:</label>
+                <select id="aTulaj"></select>
+            </div>
+            <button id="autoGomb">Autó hozzáadása</button>
+            <button id="autoMegse" style="display:none">Mégse</button>
+
+            <h3>Keresés</h3>
+            <input type="text" id="autoKereses" class="kereso" placeholder="Keresés autók">
+
+            <h3>Szűrés</h3>
+            <select id="szuroTulaj"></select>
+
+            <h3>Autók listája</h3>
+            <div id="autoLista" class="lista"></div>
+        </div>
+    </div>
+
+    <div class="mentes">
+        <h2>Adatok mentése és betöltése</h2>
+        <p>Az export minden tulajdonost és autót egy JSON fájlba ment. Az import betölti a fájl tartalmát és
+            felülírja a jelenlegi adatokat.</p>
+        <button id="exportGomb">Exportálás JSON fájlba</button>
+        <div class="import">
+            <input type="file" id="importFajl" accept=".json">
+            <button id="importGomb">Importálás JSON-ből</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const DB_NEV = "AutoTulajDB_v1";
+    const DB_VERZIO = 2;
+    let db;
+    let modositottTkod = null; 
+    let modositottAutoId = null;
+
+    const KEZDO_TULAJ = [
+        {tkod: 1, nev: "Kiss Péter", cim: "Miskolc, Petőfi u. 12.", telefon: "+36 30 111 2233"},
+        {tkod: 2, nev: "Nagy Anna", cim: "Miskolc, Széchenyi u. 5.", telefon: "+36 20 444 5566"},
+        {tkod: 3, nev: "Szabó Gábor", cim: "Eger, Dobó tér 3.", telefon: "+36 70 777 8899"}
+    ];
+    const KEZDO_AUTO = [
+        {rendszam: "ABC-123", tipus: "Opel Astra", szin: "fehér", kor: 10, ar: 2500000, tkod: 1},
+        {rendszam: "KLM-456", tipus: "Suzuki Swift", szin: "piros", kor: 7, ar: 3100000, tkod: 1},
+        {rendszam: "AA-BC-789", tipus: "Toyota Corolla", szin: "szürke", kor: 3, ar: 8900000, tkod: 2},
+        {rendszam: "XYZ-321", tipus: "Ford Focus", szin: "kék", kor: 13, ar: 1800000, tkod: 3},
+        {rendszam: "AB-CD-111", tipus: "Skoda Octavia", szin: "fekete", kor: 5, ar: 6500000, tkod: 3}
+    ];
+
+    function uzenet(szoveg, hiba) {
+        const d = document.getElementById("uzenet");
+        d.textContent = szoveg;
+        d.className = hiba ? "hiba" : "";
+    }
+
+    function keres(request) {
+        return new Promise((resolve, reject) => {
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function tranzakcioVege(tx) {
+        return new Promise((resolve, reject) => {
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error);
+        });
+    }
+
+    function osszes(tabla) {
+        return keres(db.transaction(tabla).objectStore(tabla).getAll());
+    }
+
+    function ertek(id) {
+        return document.getElementById(id).value.trim();
+    }
+
+    function gomb(felirat, kattintas) {
+        const b = document.createElement("button");
+        b.textContent = felirat;
+        b.onclick = kattintas;
+        return b;
+    }
+
+    function listaElem(szoveg, alszoveg, gombok) {
+        const div = document.createElement("div");
+        div.className = "elem";
+        const bal = document.createElement("span");
+        bal.textContent = szoveg + " ";
+        const kicsi = document.createElement("small");
+        kicsi.textContent = alszoveg;
+        bal.appendChild(kicsi);
+        const jobb = document.createElement("span");
+        jobb.append(...gombok);
+        div.append(bal, jobb);
+        return div;
+    }
+
+    function megnyit() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NEV, DB_VERZIO);
+
+            req.onupgradeneeded = function (e) {
+                const d = e.target.result;
+                // korábbi szerkezet eldobása, táblák létrehozása
+                for (const nev of Array.from(d.objectStoreNames)) d.deleteObjectStore(nev);
+
+                const tulaj = d.createObjectStore("tulajdonos", {keyPath: "tkod", autoIncrement: true});
+                tulaj.createIndex("nev", "nev", {unique: false});
+
+                const auto = d.createObjectStore("auto", {keyPath: "id", autoIncrement: true});
+                auto.createIndex("rendszam", "rendszam", {unique: true});
+                auto.createIndex("tkod", "tkod", {unique: false});
+
+                KEZDO_TULAJ.forEach(t => tulaj.add(t));
+                KEZDO_AUTO.forEach(a => auto.add(a));
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    document.getElementById("tulajGomb").addEventListener("click", async function () {
+        const tulaj = {nev: ertek("tNev"), cim: ertek("tCim"), telefon: ertek("tTel")};
+        if (!tulaj.nev) {
+            uzenet("A tulajdonos neve kötelező!", true);
+            return;
+        }
+        if (modositottTkod !== null) tulaj.tkod = modositottTkod;
+
+        const tx = db.transaction("tulajdonos", "readwrite");
+        tx.objectStore("tulajdonos").put(tulaj);
+        await tranzakcioVege(tx);
+
+        uzenet(modositottTkod === null ? "Tulajdonos hozzáadva." : "Tulajdonos módosítva.");
+        tulajUrlapAlaphelyzet();
+        await frissit();
+    });
+
+    function tulajUrlapAlaphelyzet() {
+        ["tNev", "tCim", "tTel"].forEach(id => document.getElementById(id).value = "");
+        modositottTkod = null;
+        document.getElementById("tulajGomb").textContent = "Tulajdonos hozzáadása";
+        document.getElementById("tulajMegse").style.display = "none";
+    }
+
+    document.getElementById("tulajMegse").addEventListener("click", tulajUrlapAlaphelyzet);
+
+    function tulajModosit(t) {
+        document.getElementById("tNev").value = t.nev;
+        document.getElementById("tCim").value = t.cim || "";
+        document.getElementById("tTel").value = t.telefon || "";
+        modositottTkod = t.tkod;
+        document.getElementById("tulajGomb").textContent = "Tulajdonos mentése";
+        document.getElementById("tulajMegse").style.display = "inline";
+    }
+
+    async function tulajTorol(t) {
+        const autok = await keres(db.transaction("auto").objectStore("auto").index("tkod").getAll(t.tkod));
+        if (!confirm("Törli " + t.nev + " tulajdonost" +
+            (autok.length ? " és " + autok.length + " autóját?" : "?"))) return;
+
+        const tx = db.transaction(["tulajdonos", "auto"], "readwrite");
+        tx.objectStore("tulajdonos").delete(t.tkod);
+        autok.forEach(a => tx.objectStore("auto").delete(a.id));
+        await tranzakcioVege(tx);
+
+        if (modositottTkod === t.tkod) tulajUrlapAlaphelyzet();
+        uzenet("Tulajdonos törölve.");
+        await frissit();
+    }
+
+    async function tulajListaz() {
+        const keresett = ertek("tulajKereses").toLowerCase();
+        const autok = await osszes("auto");
+        const tulajok = (await osszes("tulajdonos"))
+            .filter(t => t.nev.toLowerCase().includes(keresett));
+
+        const lista = document.getElementById("tulajLista");
+        lista.innerHTML = "";
+        if (tulajok.length === 0) {
+            lista.textContent = "Nincs megjeleníthető tulajdonos.";
+            return;
+        }
+        for (const t of tulajok) {
+            const db_auto = autok.filter(a => a.tkod === t.tkod).length;
+            lista.appendChild(listaElem(
+                "T" + t.tkod + " – " + t.nev,
+                [t.cim, t.telefon, db_auto + " autó"].filter(Boolean).join(", "),
+                [gomb("Módosít", () => tulajModosit(t)), gomb("Töröl", () => tulajTorol(t))]
+            ));
+        }
+    }
+
+    document.getElementById("tulajKereses").addEventListener("input", tulajListaz);
+
+    async function tulajValasztok() {
+        const tulajok = await osszes("tulajdonos");
+        const urlap = document.getElementById("aTulaj");
+        const szuro = document.getElementById("szuroTulaj");
+        const regiUrlap = urlap.value, regiSzuro = szuro.value;
+
+        urlap.innerHTML = '<option value="">Válassz tulajdonost...</option>';
+        szuro.innerHTML = '<option value="">Összes tulajdonos</option>';
+        for (const t of tulajok) {
+            urlap.add(new Option("T" + t.tkod + " – " + t.nev, t.tkod));
+            szuro.add(new Option("T" + t.tkod + " – " + t.nev, t.tkod));
+        }
+        urlap.value = tulajok.some(t => String(t.tkod) === regiUrlap) ? regiUrlap : "";
+        szuro.value = tulajok.some(t => String(t.tkod) === regiSzuro) ? regiSzuro : "";
+    }
+
+    document.getElementById("autoGomb").addEventListener("click", async function () {
+        const auto = {
+            rendszam: ertek("aRendszam").toUpperCase(),
+            tipus: ertek("aTipus"),
+            szin: ertek("aSzin"),
+            kor: ertek("aKor") === "" ? "" : Number(ertek("aKor")),
+            ar: ertek("aAr") === "" ? "" : Number(ertek("aAr")),
+            tkod: Number(ertek("aTulaj"))
+        };
+        if (!auto.rendszam || !auto.tipus || !auto.tkod) {
+            uzenet("A rendszám, a típus és a tulajdonos megadása kötelező!", true);
+            return;
+        }
+        if (modositottAutoId !== null) auto.id = modositottAutoId;
+
+        try {
+            const tx = db.transaction("auto", "readwrite");
+            tx.objectStore("auto").put(auto);
+            await tranzakcioVege(tx);
+        } catch (err) {
+            uzenet("Már van autó ezzel a rendszámmal: " + auto.rendszam, true);
+            return;
+        }
+
+        uzenet(modositottAutoId === null ? "Autó hozzáadva." : "Autó módosítva.");
+        autoUrlapAlaphelyzet();
+        await frissit();
+    });
+
+    function autoUrlapAlaphelyzet() {
+        ["aRendszam", "aTipus", "aSzin", "aKor", "aAr", "aTulaj"].forEach(id => document.getElementById(id).value = "");
+        modositottAutoId = null;
+        document.getElementById("autoGomb").textContent = "Autó hozzáadása";
+        document.getElementById("autoMegse").style.display = "none";
+    }
+
+    document.getElementById("autoMegse").addEventListener("click", autoUrlapAlaphelyzet);
+
+    function autoModosit(a) {
+        document.getElementById("aRendszam").value = a.rendszam;
+        document.getElementById("aTipus").value = a.tipus;
+        document.getElementById("aSzin").value = a.szin;
+        document.getElementById("aKor").value = a.kor;
+        document.getElementById("aAr").value = a.ar;
+        document.getElementById("aTulaj").value = a.tkod;
+        modositottAutoId = a.id;
+        document.getElementById("autoGomb").textContent = "Autó mentése";
+        document.getElementById("autoMegse").style.display = "inline";
+    }
+
+    async function autoTorol(a) {
+        if (!confirm("Törli a(z) " + a.rendszam + " autót?")) return;
+        const tx = db.transaction("auto", "readwrite");
+        tx.objectStore("auto").delete(a.id);
+        await tranzakcioVege(tx);
+        if (modositottAutoId === a.id) autoUrlapAlaphelyzet();
+        uzenet("Autó törölve.");
+        await frissit();
+    }
+
+    async function autoListaz() {
+        const keresett = ertek("autoKereses").toLowerCase();
+        const szuro = ertek("szuroTulaj");
+
+        const tarolo = db.transaction("auto").objectStore("auto");
+        const autok = szuro
+            ? await keres(tarolo.index("tkod").getAll(Number(szuro)))
+            : await keres(tarolo.getAll());
+
+        const nevek = {};
+        (await osszes("tulajdonos")).forEach(t => nevek[t.tkod] = t.nev);
+
+        const talalat = autok.filter(a =>
+            [a.rendszam, a.tipus, a.szin].some(e => String(e).toLowerCase().includes(keresett)));
+
+        const lista = document.getElementById("autoLista");
+        lista.innerHTML = "";
+        if (talalat.length === 0) {
+            lista.textContent = "Nincs megjeleníthető autó.";
+            return;
+        }
+        for (const a of talalat) {
+            const reszletek = [a.szin];
+            if (a.kor !== "") reszletek.push(a.kor + " év");
+            if (a.ar !== "") reszletek.push(Number(a.ar).toLocaleString("hu-HU") + " Ft");
+            reszletek.push("tulaj: " + (nevek[a.tkod] || "?"));
+            lista.appendChild(listaElem(
+                a.rendszam + " – " + a.tipus,
+                reszletek.filter(Boolean).join(", "),
+                [gomb("Módosít", () => autoModosit(a)), gomb("Töröl", () => autoTorol(a))]
+            ));
+        }
+    }
+
+    document.getElementById("autoKereses").addEventListener("input", autoListaz);
+    document.getElementById("szuroTulaj").addEventListener("change", autoListaz);
+
+    document.getElementById("exportGomb").addEventListener("click", async function () {
+        const adat = {tulajdonos: await osszes("tulajdonos"), auto: await osszes("auto")};
+        const blob = new Blob([JSON.stringify(adat, null, 2)], {type: "application/json"});
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "OREG3H_AutoTulajDB.json";
+        link.click();
+        URL.revokeObjectURL(link.href);
+        uzenet("Export kész: OREG3H_AutoTulajDB.json");
+    });
+
+    document.getElementById("importGomb").addEventListener("click", function () {
+        const fajl = document.getElementById("importFajl").files[0];
+        if (!fajl) {
+            uzenet("Előbb válasszon ki egy JSON fájlt!", true);
+            return;
+        }
+        const olvaso = new FileReader();
+        olvaso.onload = async function () {
+            try {
+                const adat = JSON.parse(olvaso.result);
+                if (!Array.isArray(adat.tulajdonos) || !Array.isArray(adat.auto)) {
+                    throw new Error("hiányzik a tulajdonos vagy az auto tömb");
+                }
+                // az import felülírja a jelenlegi adatokat
+                const tx = db.transaction(["tulajdonos", "auto"], "readwrite");
+                tx.objectStore("tulajdonos").clear();
+                tx.objectStore("auto").clear();
+                adat.tulajdonos.forEach(t => tx.objectStore("tulajdonos").put(t));
+                adat.auto.forEach(a => tx.objectStore("auto").put(a));
+                await tranzakcioVege(tx);
+
+                tulajUrlapAlaphelyzet();
+                autoUrlapAlaphelyzet();
+                uzenet("Import kész: " + adat.tulajdonos.length + " tulajdonos, " + adat.auto.length + " autó.");
+                await frissit();
+            } catch (err) {
+                uzenet("Hibás JSON fájl: " + err.message, true);
+            }
+        };
+        olvaso.readAsText(fajl, "UTF-8");
+    });
+
+    async function frissit() {
+        await tulajValasztok();
+        await tulajListaz();
+        await autoListaz();
+    }
+
+    megnyit()
+        .then(d => { db = d; return frissit(); })
+        .catch(err => uzenet("Az IndexedDB nem nyitható meg: " + err, true));
+</script>
+
+</body>
+</html>

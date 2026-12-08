@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>OREG3H Órarend JSON – lista</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 12px;
+            color: #000;
+        }
+        h1 {
+            font-size: 22px;
+            margin: 4px 0 16px 0;
+        }
+        .vezerlok {
+            margin-bottom: 14px;
+            font-size: 13px;
+        }
+        .vezerlok button {
+            margin-left: 45px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .kereses {
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+        .kereses input {
+            width: 225px;
+            padding: 6px 7px;
+            margin-left: 8px;
+            border: 1px solid #999;
+            border-radius: 2px;
+        }
+        .kartya {
+            background: #fff;
+            border-left: 6px solid #1e6fff;
+            border-radius: 6px;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
+            padding: 14px 20px;
+            margin-bottom: 12px;
+            max-width: 690px;
+        }
+        .kartya h2 {
+            font-size: 19px;
+            margin: 2px 0 10px 0;
+        }
+        .kartya p {
+            margin: 4px 4px;
+            font-size: 15px;
+        }
+        .kartya b {
+            font-weight: bold;
+        }
+        #allapot {
+            font-size: 13px;
+            color: #555;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<h1>OREG3H Órarend JSON</h1>
+
+<div class="vezerlok">
+    <input type="file" id="fajlValaszto" accept=".json">
+    <button id="betoltGomb">LocalStorage betöltése</button>
+</div>
+
+<div class="kereses">
+    Keresés tárgy szerint:
+    <input type="text" id="kereses" placeholder="WebXML">
+</div>
+
+<p id="allapot"></p>
+<div id="lista"></div>
+
+<script>
+    const KULCS = "OREG3H_orarend";
+    let orak = [];
+
+    function allapot(szoveg) {
+        document.getElementById("allapot").textContent = szoveg;
+    }
+
+    // Az órarend JSON-ból kiveszi az órák tömbjét
+    function orakKinyerese(adat) {
+        if (Array.isArray(adat)) return adat;
+        if (adat.OREG3H_orarend && Array.isArray(adat.OREG3H_orarend.ora)) return adat.OREG3H_orarend.ora;
+        throw new Error("nem található az órák listája");
+    }
+
+    // Egy mező: érték sor, az érték félkövér
+    function mezo(nev, ertek) {
+        const p = document.createElement("p");
+        const b = document.createElement("b");
+        b.textContent = ertek;
+        p.append(nev + ": ", b);
+        return p;
+    }
+
+    // Megjelenítés lista (kártya) formában, tárgy szerinti kereséssel
+    function megjelenit() {
+        const keresett = document.getElementById("kereses").value.trim().toLowerCase();
+        const lista = document.getElementById("lista");
+        lista.innerHTML = "";
+
+        for (const ora of orak.filter(o => o.targy.toLowerCase().includes(keresett))) {
+            const kartya = document.createElement("div");
+            kartya.className = "kartya";
+
+            const cim = document.createElement("h2");
+            cim.textContent = ora.targy;
+
+            kartya.append(
+                cim,
+                mezo("Nap", ora.idopont.nap),
+                mezo("Idő", ora.idopont.tol + " - " + ora.idopont.ig),
+                mezo("Helyszín", ora.helyszin),
+                mezo("Oktató", ora.oktato),
+                mezo("Szak", ora.szak)
+            );
+            lista.appendChild(kartya);
+        }
+    }
+
+    // Fájl kiválasztása: beolvasás, mentés a Local Storage-ba, megjelenítés
+    document.getElementById("fajlValaszto").addEventListener("change", function (e) {
+        const fajl = e.target.files[0];
+        if (!fajl) return;
+        const olvaso = new FileReader();
+        olvaso.onload = function () {
+            try {
+                orak = orakKinyerese(JSON.parse(olvaso.result));
+                localStorage.setItem(KULCS, JSON.stringify(orak));
+                allapot(orak.length + " óra beolvasva és elmentve a Local Storage-ba.");
+                megjelenit();
+            } catch (err) {
+                allapot("Hibás JSON fájl: " + err.message);
+            }
+        };
+        olvaso.readAsText(fajl, "UTF-8");
+    });
+
+    // LocalStorage betöltése: a korábban elmentett órarend megjelenítése
+    document.getElementById("betoltGomb").addEventListener("click", function () {
+        const mentett = localStorage.getItem(KULCS);
+        if (mentett === null) {
+            allapot("A Local Storage üres, előbb válasszon ki egy JSON fájlt!");
+            return;
+        }
+        orak = JSON.parse(mentett);
+        allapot(orak.length + " óra betöltve a Local Storage-ból.");
+        megjelenit();
+    });
+
+    document.getElementById("kereses").addEventListener("input", megjelenit);
+</script>
+
+</body>
+</html>

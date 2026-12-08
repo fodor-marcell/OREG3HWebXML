@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>OREG3H Hallgatók</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0 70px 40px 70px;
+            color: #000;
+        }
+        h1 {
+            font-size: 26px;
+            margin: 10px 0 8px 0;
+        }
+        h2 {
+            font-size: 22px;
+        }
+        .kartya {
+            width: 680px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 10px 10px 14px 10px;
+            margin-bottom: 8px;
+        }
+        .kartya h3 {
+            font-size: 18px;
+            margin: 16px 0 14px 0;
+        }
+        .sor {
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        .sor input {
+            width: 195px;
+            padding: 3px 4px;
+            border: 1px solid #999;
+            border-radius: 2px;
+            font-size: 11px;
+        }
+        .belso {
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 12px;
+        }
+        .cimke {
+            display: block;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        select {
+            width: 197px;
+            padding: 3px;
+            font-size: 11px;
+            margin-bottom: 14px;
+        }
+        .gomb {
+            border: none;
+            border-radius: 2px;
+            color: #fff;
+            font-size: 11px;
+            padding: 5px 8px;
+            cursor: pointer;
+        }
+        .zold { background: #5cb85c; }
+        .kek { background: #337ab7; }
+        .vilagoskek { background: #5bc0de; font-size: 14px; padding: 6px 10px; }
+        .piros { background: #d9534f; font-size: 14px; padding: 6px 10px; }
+        .gomb:hover { opacity: 0.85; }
+        .import {
+            margin-top: 18px;
+            font-size: 11px;
+            color: #555;
+        }
+        #uzenet {
+            font-size: 13px;
+            color: #2e7d32;
+            min-height: 16px;
+            margin-top: 6px;
+        }
+        #uzenet.hiba { color: #c62828; }
+        table {
+            width: 940px;
+            border-collapse: collapse;
+            font-size: 16px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 9px;
+            text-align: left;
+        }
+        th {
+            background: #eee;
+        }
+        td.muveletek .gomb {
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>OREG3H Hallgatók</h1>
+
+<div class="kartya">
+    <h3 id="urlapCim">Új hallgató hozzáadása</h3>
+    <form id="hallgatoForm">
+        <div class="sor">Név: <input type="text" id="nev" required></div>
+        <div class="sor">Évfolyam: <input type="number" id="evfolyam" min="1" max="6" required></div>
+        <div class="sor">Szak: <input type="text" id="szak" placeholder="PTI" required></div>
+        <div class="sor">Email: <input type="email" id="email" placeholder="pti@pti.hu"></div>
+        <div class="sor">NEPTUN kód: <input type="text" id="neptun" placeholder="AAA-123"></div>
+        <button type="submit" class="gomb zold" id="mentesGomb">Mentés</button>
+        <button type="button" class="gomb kek" id="megseGomb" style="display:none">Mégse</button>
+    </form>
+    <div id="uzenet"></div>
+</div>
+
+<div class="kartya">
+    <div class="belso">
+        <span class="cimke">Keresés:</span>
+        <div class="sor"><input type="text" id="kereses" placeholder="nev"></div>
+    </div>
+
+    <span class="cimke">Rendezés:</span>
+    <select id="rendezes">
+        <option value="">Nincs rendezés</option>
+        <option value="nev">Név szerint (A-Z)</option>
+        <option value="evfolyam">Évfolyam szerint (növekvő)</option>
+    </select>
+
+    <span class="cimke">Export / Import JSON</span>
+    <button type="button" class="gomb kek" id="exportGomb">Export JSON</button>
+    <div class="import">
+        Import JSON: <input type="file" id="importFajl" accept=".json">
+    </div>
+</div>
+
+<br><br>
+
+<h2>Hallgatók listája</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Név</th>
+        <th>Évfolyam</th>
+        <th>Szak</th>
+        <th>Email</th>
+        <th>NEPTUN</th>
+        <th>Műveletek</th>
+    </tr>
+    </thead>
+    <tbody id="tablaTorzs"></tbody>
+</table>
+
+<script>
+    const KULCS = "OREG3H_hallgatok";
+    let modositottId = null;
+
+    const KEZDO_ADATOK = [
+        {nev: "Zöld Ferenc", evfolyam: 1, szak: "PTI", email: "kovacs@ee.com", neptun: "KKKFFF"},
+        {nev: "Kék Antal", evfolyam: 1, szak: "PTI", email: "", neptun: ""},
+        {nev: "Kis Éva", evfolyam: 2, szak: "PTI", email: "", neptun: ""},
+        {nev: "Nagy Ödön", evfolyam: 2, szak: "PTI", email: "", neptun: ""},
+        {nev: "Piros Judit", evfolyam: 3, szak: "PTI", email: "piros@eee.com", neptun: "KKKLLL"},
+        {nev: "Barna András", evfolyam: 3, szak: "PTI", email: "pti@pti.com", neptun: "ZZZ123"}
+    ];
+
+    function betolt() {
+        return JSON.parse(localStorage.getItem(KULCS)) || [];
+    }
+
+    function ment(hallgatok) {
+        localStorage.setItem(KULCS, JSON.stringify(hallgatok));
+    }
+
+    function ujId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function uzenet(szoveg, hiba) {
+        const d = document.getElementById("uzenet");
+        d.textContent = szoveg;
+        d.className = hiba ? "hiba" : "";
+    }
+
+    if (localStorage.getItem(KULCS) === null) {
+        ment(KEZDO_ADATOK.map(h => Object.assign({id: ujId()}, h)));
+    }
+
+    document.getElementById("hallgatoForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const hallgato = {
+            id: modositottId || ujId(),
+            nev: document.getElementById("nev").value.trim(),
+            evfolyam: Number(document.getElementById("evfolyam").value),
+            szak: document.getElementById("szak").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            neptun: document.getElementById("neptun").value.trim().toUpperCase()
+        };
+
+        const hallgatok = betolt();
+
+        if (hallgato.neptun && hallgatok.some(h => h.neptun === hallgato.neptun && h.id !== hallgato.id)) {
+            uzenet("Ezzel a NEPTUN kóddal már van hallgató!", true);
+            return;
+        }
+
+        if (modositottId === null) {
+            hallgatok.push(hallgato);
+            uzenet("Hallgató elmentve.");
+        } else {
+            const i = hallgatok.findIndex(h => h.id === modositottId);
+            hallgatok[i] = hallgato;
+            uzenet("Hallgató módosítva.");
+        }
+
+        ment(hallgatok);
+        urlapAlaphelyzet();
+        listaz();
+    });
+
+    function urlapAlaphelyzet() {
+        document.getElementById("hallgatoForm").reset();
+        modositottId = null;
+        document.getElementById("urlapCim").textContent = "Új hallgató hozzáadása";
+        document.getElementById("mentesGomb").textContent = "Mentés";
+        document.getElementById("megseGomb").style.display = "none";
+    }
+
+    document.getElementById("megseGomb").addEventListener("click", function () {
+        urlapAlaphelyzet();
+        uzenet("");
+    });
+
+    function modosit(id) {
+        const h = betolt().find(x => x.id === id);
+        if (!h) return;
+        document.getElementById("nev").value = h.nev;
+        document.getElementById("evfolyam").value = h.evfolyam;
+        document.getElementById("szak").value = h.szak;
+        document.getElementById("email").value = h.email;
+        document.getElementById("neptun").value = h.neptun;
+        modositottId = id;
+        document.getElementById("urlapCim").textContent = "Hallgató módosítása";
+        document.getElementById("mentesGomb").textContent = "Mentés";
+        document.getElementById("megseGomb").style.display = "inline";
+        uzenet("");
+        window.scrollTo(0, 0);
+    }
+
+    function torol(id) {
+        const h = betolt().find(x => x.id === id);
+        if (!h || !confirm("Biztosan törli: " + h.nev + "?")) return;
+        ment(betolt().filter(x => x.id !== id));
+        if (modositottId === id) urlapAlaphelyzet();
+        uzenet("Hallgató törölve.");
+        listaz();
+    }
+
+    function listaz() {
+        const keresett = document.getElementById("kereses").value.trim().toLowerCase();
+        const rendezes = document.getElementById("rendezes").value;
+
+        const hallgatok = betolt().filter(h =>
+            [h.nev, h.evfolyam, h.szak, h.email, h.neptun]
+                .some(ertek => String(ertek).toLowerCase().includes(keresett))
+        );
+
+        if (rendezes === "nev") {
+            hallgatok.sort((a, b) => a.nev.localeCompare(b.nev, "hu"));
+        } else if (rendezes === "evfolyam") {
+            hallgatok.sort((a, b) => a.evfolyam - b.evfolyam || a.nev.localeCompare(b.nev, "hu"));
+        }
+
+        const torzs = document.getElementById("tablaTorzs");
+        torzs.innerHTML = "";
+        for (const h of hallgatok) {
+            const sor = torzs.insertRow();
+            for (const ertek of [h.nev, h.evfolyam, h.szak, h.email, h.neptun]) {
+                sor.insertCell().textContent = ertek;
+            }
+
+            const muvelet = sor.insertCell();
+            muvelet.className = "muveletek";
+
+            const modGomb = document.createElement("button");
+            modGomb.className = "gomb vilagoskek";
+            modGomb.textContent = "✏️ Módosít";
+            modGomb.onclick = () => modosit(h.id);
+
+            const torGomb = document.createElement("button");
+            torGomb.className = "gomb piros";
+            torGomb.textContent = "🗑️ Töröl";
+            torGomb.onclick = () => torol(h.id);
+
+            muvelet.append(modGomb, torGomb);
+        }
+    }
+
+    document.getElementById("kereses").addEventListener("input", listaz);
+    document.getElementById("rendezes").addEventListener("change", listaz);
+
+    document.getElementById("exportGomb").addEventListener("click", function () {
+        const adat = betolt().map(({id, ...h}) => h);
+        const blob = new Blob([JSON.stringify(adat, null, 2)], {type: "application/json"});
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "OREG3H_hallgatok.json";
+        link.click();
+        URL.revokeObjectURL(link.href);
+        uzenet("Export kész: OREG3H_hallgatok.json");
+    });
+
+    document.getElementById("importFajl").addEventListener("change", function (e) {
+        const fajl = e.target.files[0];
+        if (!fajl) return;
+        const olvaso = new FileReader();
+        olvaso.onload = function () {
+            try {
+                const adat = JSON.parse(olvaso.result);
+                if (!Array.isArray(adat)) throw new Error("a fájl nem hallgatók tömbje");
+
+                const hallgatok = betolt();
+                let db = 0;
+                for (const h of adat) {
+                    if (!h.nev) continue;
+                    const uj = {
+                        id: ujId(),
+                        nev: String(h.nev),
+                        evfolyam: Number(h.evfolyam) || "",
+                        szak: h.szak || "",
+                        email: h.email || "",
+                        neptun: (h.neptun || "").toUpperCase()
+                    };
+
+                    const i = uj.neptun ? hallgatok.findIndex(x => x.neptun === uj.neptun) : -1;
+                    if (i === -1) hallgatok.push(uj); else hallgatok[i] = Object.assign(uj, {id: hallgatok[i].id});
+                    db++;
+                }
+                ment(hallgatok);
+                listaz();
+                uzenet("Import kész: " + db + " hallgató.");
+            } catch (err) {
+                uzenet("Hibás JSON fájl: " + err.message, true);
+            }
+            e.target.value = "";
+        };
+        olvaso.readAsText(fajl, "UTF-8");
+    });
+
+    listaz();
+</script>
+
+</body>
+</html>

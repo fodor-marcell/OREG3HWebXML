@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>OREG3H Órarend JSON – táblázat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff;
+            margin: 0;
+            padding: 12px 18px;
+            color: #000;
+        }
+        h1 {
+            font-size: 22px;
+            margin: 6px 0 26px 0;
+        }
+        .vezerlok {
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+        .vezerlok button {
+            margin-left: 55px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        #allapot {
+            font-size: 13px;
+            color: #555;
+            font-style: italic;
+        }
+        table {
+            border-collapse: collapse;
+            min-width: 950px;
+            font-size: 16px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 9px;
+            text-align: left;
+        }
+        th {
+            background: #f2f2f2;
+            text-align: center;
+        }
+        tbody tr:hover {
+            background: #f7f9ff;
+        }
+    </style>
+</head>
+<body>
+
+<h1>OREG3H Órarend JSON</h1>
+
+<div class="vezerlok">
+    <input type="file" id="fajlValaszto" accept=".json">
+    <button id="betoltGomb">LocalStorage betöltése</button>
+</div>
+
+<p id="allapot"></p>
+
+<table>
+    <thead>
+    <tr>
+        <th>Tárgy</th>
+        <th>Nap</th>
+        <th>Tól</th>
+        <th>Ig</th>
+        <th>Helyszín</th>
+        <th>Oktató</th>
+        <th>Szak</th>
+    </tr>
+    </thead>
+    <tbody id="tablaTorzs"></tbody>
+</table>
+
+<script>
+    const KULCS = "OREG3H_orarend";
+
+    function allapot(szoveg) {
+        document.getElementById("allapot").textContent = szoveg;
+    }
+
+    // Az órarend JSON-ból kiveszi az órák tömbjét
+    function orakKinyerese(adat) {
+        if (Array.isArray(adat)) return adat;
+        if (adat.OREG3H_orarend && Array.isArray(adat.OREG3H_orarend.ora)) return adat.OREG3H_orarend.ora;
+        throw new Error("nem található az órák listája");
+    }
+
+    // Megjelenítés táblázatban
+    function megjelenit(orak) {
+        const torzs = document.getElementById("tablaTorzs");
+        torzs.innerHTML = "";
+        for (const ora of orak) {
+            const sor = torzs.insertRow();
+            const cellak = [
+                ora.targy,
+                ora.idopont.nap,
+                ora.idopont.tol,
+                ora.idopont.ig,
+                ora.helyszin,
+                ora.oktato,
+                ora.szak
+            ];
+            for (const ertek of cellak) {
+                sor.insertCell().textContent = ertek;
+            }
+        }
+    }
+
+    // Fájl kiválasztása: beolvasás, mentés a Local Storage-ba, megjelenítés
+    document.getElementById("fajlValaszto").addEventListener("change", function (e) {
+        const fajl = e.target.files[0];
+        if (!fajl) return;
+        const olvaso = new FileReader();
+        olvaso.onload = function () {
+            try {
+                const orak = orakKinyerese(JSON.parse(olvaso.result));
+                localStorage.setItem(KULCS, JSON.stringify(orak));
+                allapot(orak.length + " óra beolvasva és elmentve a Local Storage-ba.");
+                megjelenit(orak);
+            } catch (err) {
+                allapot("Hibás JSON fájl: " + err.message);
+            }
+        };
+        olvaso.readAsText(fajl, "UTF-8");
+    });
+
+    // LocalStorage betöltése: a korábban elmentett órarend megjelenítése
+    document.getElementById("betoltGomb").addEventListener("click", function () {
+        const mentett = localStorage.getItem(KULCS);
+        if (mentett === null) {
+            allapot("A Local Storage üres, előbb válasszon ki egy JSON fájlt!");
+            return;
+        }
+        const orak = JSON.parse(mentett);
+        allapot(orak.length + " óra betöltve a Local Storage-ból.");
+        megjelenit(orak);
+    });
+</script>
+
+</body>
+</html>
